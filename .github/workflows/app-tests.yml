@@ -15,6 +15,10 @@ on:
         description: "Android: full-flow gps otp biometric file-upload-download image-injection video-injection audio-injection network | iOS: all, full-flow"
         required: true
         default: full-flow
+      appId:
+        description: "Already-uploaded BrowserStack app id (bs://...). Leave empty to use the default for the platform."
+        required: false
+        default: ""
 
 jobs:
   app:
@@ -27,6 +31,10 @@ jobs:
       BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
       BUILD_NUMBER: ${{ github.run_number }}
       BROWSERSTACK_LOCAL: "false"
+      # Already-uploaded apps: no upload step. Override per run via the appId input,
+      # or change the defaults with repo variables ANDROID_APP_ID / IOS_APP_ID.
+      ANDROID_APP_ID: ${{ inputs.platform == 'android' && inputs.appId != '' && inputs.appId || vars.ANDROID_APP_ID || 'bs://c7066a405fe9bfecae6d2e3fd0be60557c9c7d48' }}
+      IOS_APP_ID: ${{ inputs.platform == 'ios' && inputs.appId != '' && inputs.appId || vars.IOS_APP_ID }}
       REGISTER_NAME: ${{ secrets.APP_REGISTER_NAME }}
       REGISTER_EMAIL: ${{ secrets.APP_REGISTER_EMAIL }}
       REGISTER_PASSWORD: ${{ secrets.APP_REGISTER_PASSWORD }}
@@ -40,25 +48,15 @@ jobs:
           java-version: "17"
           cache: maven
 
-      - name: Upload app to BrowserStack
-        id: upload
-        working-directory: ${{ github.workspace }}
+      - name: Check app id
         run: |
-          set +x
-          if [ "${{ inputs.platform }}" = "ios" ]; then
-            APP_PATH="docs/assets/nexus-demo.ipa"
-          else
-            APP_PATH="docs/assets/NexusDemo-v2.9.10.apk"
+          if [ "${{ inputs.platform }}" = "ios" ] && [ -z "$IOS_APP_ID" ]; then
+            echo "No iOS app id. Pass the appId input or set the IOS_APP_ID repository variable." >&2
+            exit 1
           fi
-          APP_URL=$(curl -sS --user "${BROWSERSTACK_USERNAME}:${BROWSERSTACK_ACCESS_KEY}" \
-            -X POST "https://api-cloud.browserstack.com/app-automate/upload" \
-            -F "file=@${APP_PATH}" -F "custom_id=NexusDemo-${{ inputs.platform }}" | jq -r '.app_url // empty')
-          if [ -z "$APP_URL" ]; then echo "BrowserStack app upload failed."; exit 1; fi
-          echo "::add-mask::$APP_URL"
-          echo "APP_URL=$APP_URL" >> "$GITHUB_OUTPUT"
 
       - name: Run ${{ inputs.platform }} ${{ inputs.feature }}
         env:
-          BROWSERSTACK_APP_URL: ${{ steps.upload.outputs.APP_URL }}
-          BROWSERSTACK_IOS_APP_URL: ${{ steps.upload.outputs.APP_URL }}
+          BROWSERSTACK_APP_URL: ${{ env.ANDROID_APP_ID }}
+          BROWSERSTACK_IOS_APP_URL: ${{ env.IOS_APP_ID }}
         run: ./run-feature.sh "${{ inputs.platform }}" "${{ inputs.feature }}"
