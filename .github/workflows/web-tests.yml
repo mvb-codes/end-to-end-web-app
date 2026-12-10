@@ -23,9 +23,13 @@ on:
           - self-healing
           - timezone
           - visual-regression
+  pull_request:
+    branches: [main]
 
 jobs:
   web:
+    # Secrets are not available to PRs from forks, so only run for branches of this repo.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     environment: BROWSERSTACK_USERNAME
     defaults:
@@ -36,6 +40,10 @@ jobs:
       BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
       BUILD_NUMBER: ${{ github.run_number }}
       BROWSERSTACK_LOCAL: "false"
+      # Pull requests have no inputs, so they run the default suite.
+      FEATURE: ${{ inputs.feature || 'default' }}
+      # Quality Gate profile configured in Test Reporting & Analytics for web builds.
+      QUALITY_GATE_PROFILE: BrowserStack Default Profile
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -44,8 +52,29 @@ jobs:
           java-version: "17"
           cache: maven
       - uses: actions/setup-node@v4
-        if: inputs.feature == 'audio-injection' || inputs.feature == 'camera-injection' || inputs.feature == 'visual-regression'
+        if: env.FEATURE == 'audio-injection' || env.FEATURE == 'camera-injection' || env.FEATURE == 'visual-regression'
         with:
           node-version: "20"
-      - name: Run ${{ inputs.feature }}
-        run: ./run-feature.sh "${{ inputs.feature }}"
+
+      # The Quality Gate decides pass/fail, so a failing test must not skip it.
+      - name: Run ${{ env.FEATURE }}
+        id: tests
+        continue-on-error: true
+        run: ./run-feature.sh "$FEATURE"
+
+      - name: Read project and build name for ${{ env.FEATURE }}
+        id: build
+        run: |
+          cfg="config/${FEATURE}.yml"
+          project=$(sed -n 's/^projectName:[[:space:]]*//p' "$cfg" | head -1 | sed 's/^"\(.*\)"$/\1/')
+          build=$(sed -n 's/^buildName:[[:space:]]*//p' "$cfg" | head -1 | sed 's/^"\(.*\)"$/\1/')
+          if [ -z "$project" ] || [ -z "$build" ]; then
+            echo "projectName/buildName not found in $cfg" >&2
+            exit 1
+          fi
+          echo "project=$project" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+      - name: Quality Gate (${{ env.QUALITY_GATE_PROFILE }})
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/quality-gate.sh "${{ steps.build.outputs.project }}" "${{ steps.build.outputs.build }}" "$QUALITY_GATE_PROFILE"

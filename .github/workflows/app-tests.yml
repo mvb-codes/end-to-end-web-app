@@ -19,9 +19,13 @@ on:
         description: "Already-uploaded BrowserStack app id (bs://...). Leave empty to use the default for the platform."
         required: false
         default: ""
+  pull_request:
+    branches: [main]
 
 jobs:
   app:
+    # Secrets are not available to PRs from forks, so only run for branches of this repo.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     environment: BROWSERSTACK_USERNAME
     defaults:
@@ -32,6 +36,11 @@ jobs:
       BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
       BUILD_NUMBER: ${{ github.run_number }}
       BROWSERSTACK_LOCAL: "false"
+      # Pull requests have no inputs, so they run the Android full flow.
+      PLATFORM: ${{ inputs.platform || 'android' }}
+      FEATURE: ${{ inputs.feature || 'full-flow' }}
+      # Quality Gate profile configured in Test Reporting & Analytics for app builds.
+      QUALITY_GATE_PROFILE: Demo Profile
       # Already-uploaded apps: no upload step. Override per run via the appId input,
       # or change the defaults with repo variables ANDROID_APP_ID / IOS_APP_ID.
       ANDROID_APP_ID: ${{ inputs.platform == 'android' && inputs.appId != '' && inputs.appId || vars.ANDROID_APP_ID || 'bs://c7066a405fe9bfecae6d2e3fd0be60557c9c7d48' }}
@@ -51,13 +60,39 @@ jobs:
 
       - name: Check app id
         run: |
-          if [ "${{ inputs.platform }}" = "ios" ] && [ -z "$IOS_APP_ID" ]; then
+          if [ "$PLATFORM" = "ios" ] && [ -z "$IOS_APP_ID" ]; then
             echo "No iOS app id. Pass the appId input or set the IOS_APP_ID repository variable." >&2
             exit 1
           fi
 
-      - name: Run ${{ inputs.platform }} ${{ inputs.feature }}
+      # The Quality Gate decides pass/fail, so a failing test must not skip it.
+      - name: Run ${{ env.PLATFORM }} ${{ env.FEATURE }}
+        id: tests
+        continue-on-error: true
         env:
           BROWSERSTACK_APP_URL: ${{ env.ANDROID_APP_ID }}
           BROWSERSTACK_IOS_APP_URL: ${{ env.IOS_APP_ID }}
-        run: ./run-feature.sh "${{ inputs.platform }}" "${{ inputs.feature }}"
+        run: ./run-feature.sh "$PLATFORM" "$FEATURE"
+
+      - name: Read project and build name
+        id: build
+        run: |
+          if [ "$PLATFORM" = "ios" ]; then
+            cfg="config/ios.yml"
+          elif [ "$FEATURE" = "audio-injection" ]; then
+            cfg="config/android-audio-injection.yml"
+          else
+            cfg="config/android.yml"
+          fi
+          project=$(sed -n 's/^projectName:[[:space:]]*//p' "$cfg" | head -1 | sed 's/^"\(.*\)"$/\1/')
+          build=$(sed -n 's/^buildName:[[:space:]]*//p' "$cfg" | head -1 | sed 's/^"\(.*\)"$/\1/')
+          if [ -z "$project" ] || [ -z "$build" ]; then
+            echo "projectName/buildName not found in $cfg" >&2
+            exit 1
+          fi
+          echo "project=$project" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+      - name: Quality Gate (${{ env.QUALITY_GATE_PROFILE }})
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/quality-gate.sh "${{ steps.build.outputs.project }}" "${{ steps.build.outputs.build }}" "$QUALITY_GATE_PROFILE"
