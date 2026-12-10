@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="visual-regression">
+  <test name="visual-regression">
+    <classes>
+      <class name="com.browserstack.demo.web.tests.VisualRegressionTest"/>
+    </classes>
+  </test>
+</suite>

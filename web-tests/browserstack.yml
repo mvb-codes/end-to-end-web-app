@@ -1,0 +1,25 @@
+# BrowserStack Java SDK config for web-tests (picked up automatically from the module root).
+# Per-feature overrides live in config/<feature>.yml and are selected with:
+#   ./run-feature.sh <feature>      (sets BROWSERSTACK_CONFIG_FILE=config/<feature>.yml)
+# Plain `mvn test` uses this file with the default suite.
+
+userName: ${BROWSERSTACK_USERNAME}
+accessKey: ${BROWSERSTACK_ACCESS_KEY}
+
+projectName: Web New Demo
+buildName: web-demo
+buildIdentifier: "#${BUILD_NUMBER}"
+
+platforms:
+  - browserName: chrome
+    browserVersion: latest
+    os: Windows
+    osVersion: "10"
+  - browserName: firefox
+    browserVersion: latest
+    os: OS X
+    osVersion: Monterey
+
+parallelsPerPlatform: 1
+browserstackLocal: false
+idleTimeout: 300

@@ -1,0 +1,12 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Web feature demos (default)" parallel="false">
+  <test name="Default">
+    <classes>
+      <class name="com.browserstack.demo.web.tests.FileTest"/>
+      <class name="com.browserstack.demo.web.tests.GpsTest"/>
+      <class name="com.browserstack.demo.web.tests.IpGeolocationTest"/>
+      <class name="com.browserstack.demo.web.tests.TimezoneTest"/>
+      <class name="com.browserstack.demo.web.tests.IframeTest"/>
+    </classes>
+  </test>
+</suite>

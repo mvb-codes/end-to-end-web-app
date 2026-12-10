@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="android-video-injection">
+  <test name="android-video-injection">
+    <classes>
+      <class name="com.browserstack.demo.app.tests.android.VideoInjectionTest"/>
+    </classes>
+  </test>
+</suite>

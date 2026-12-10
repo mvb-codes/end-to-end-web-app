@@ -1,0 +1,15 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- All iOS feature tests. Audio injection is not available on iOS. -->
+<suite name="ios-all">
+  <test name="ios-all">
+    <classes>
+      <class name="com.browserstack.demo.app.tests.ios.IosBiometricTest"/>
+      <class name="com.browserstack.demo.app.tests.ios.IosFileDownloadTest"/>
+      <class name="com.browserstack.demo.app.tests.ios.IosGpsTest"/>
+      <class name="com.browserstack.demo.app.tests.ios.IosImageInjectionTest"/>
+      <class name="com.browserstack.demo.app.tests.ios.IosNetworkTest"/>
+      <class name="com.browserstack.demo.app.tests.ios.IosOtpTest"/>
+      <class name="com.browserstack.demo.app.tests.ios.IosVideoInjectionTest"/>
+    </classes>
+  </test>
+</suite>

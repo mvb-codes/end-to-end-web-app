@@ -1,0 +1,29 @@
+# BrowserStack SDK config — iOS App Automate (NexusDemo .ipa)
+# Run: mvn test -Dplatform=ios -Dsuite=testng-ios.xml -Dbstack.config=config/ios.yml
+
+userName: ${BROWSERSTACK_USERNAME}
+accessKey: ${BROWSERSTACK_ACCESS_KEY}
+
+projectName: NexusDemo BFSI Automation
+buildName: nexusdemo-ios
+buildIdentifier: "#${BUILD_NUMBER}"
+
+# bs:// id of the uploaded nexus-demo.ipa.
+app: ${BROWSERSTACK_IOS_APP_URL}
+
+platforms:
+  - deviceName: iPhone 15
+    platformVersion: "17"
+    platformName: ios
+
+parallelsPerPlatform: 1
+browserstackLocal: false
+
+debug: true
+deviceLogs: true
+video: true
+
+# Audio injection is not supported on iOS, so it is never enabled here.
+enableCameraImageInjection: true
+enableCameraVideoInjection: true
+enableBiometric: true

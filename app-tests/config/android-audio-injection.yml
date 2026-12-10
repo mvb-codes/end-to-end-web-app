@@ -1,0 +1,28 @@
+# Audio injection (account group must have the feature enabled).
+# Run: mvn test -Dplatform=android -Dsuite=testng-android-audio-injection.xml -Dbstack.config=config/android-audio-injection.yml
+
+userName: ${BROWSERSTACK_USERNAME}
+accessKey: ${BROWSERSTACK_ACCESS_KEY}
+
+projectName: NexusDemo BFSI Automation
+buildName: audio-injection-demo
+buildIdentifier: "#${BUILD_NUMBER}"
+
+app: ${BROWSERSTACK_APP_URL}
+
+platforms:
+  - deviceName: Samsung Galaxy S22
+    platformVersion: "12.0"
+    platformName: android
+
+parallelsPerPlatform: 1
+browserstackLocal: ${BROWSERSTACK_LOCAL}
+
+debug: true
+networkLogs: true
+deviceLogs: true
+video: true
+
+enableAudioInjection: true
+
+appium:autoGrantPermissions: true

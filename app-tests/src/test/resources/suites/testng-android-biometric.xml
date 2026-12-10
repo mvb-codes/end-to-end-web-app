@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="android-biometric">
+  <test name="android-biometric">
+    <classes>
+      <class name="com.browserstack.demo.app.tests.android.BiometricTest"/>
+    </classes>
+  </test>
+</suite>

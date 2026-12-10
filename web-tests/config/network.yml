@@ -1,5 +1,5 @@
 # Network Speed — uses BrowserStack networkProfile capability for throttling
-# Run: npm run test:network
+# Run: ./run-feature.sh network
 # Docs: https://www.browserstack.com/docs/automate/selenium/simulate-network-conditions
 # networkProfile is supported on Android/iOS real devices only (not desktop).
 
@@ -10,11 +10,9 @@ projectName: BrowserStack Demo
 buildName: Network Simulation Demo
 buildIdentifier: "#${BUILD_NUMBER}"
 
+# networkProfile is supported on real Android/iOS devices only; a desktop browser is not throttled,
+# so the download finishes too fast for the page to measure.
 platforms:
-  - browser: chrome
-    browser_version: latest
-    os: Windows
-    os_version: 10
   - browserName: chrome
     osVersion: 15.0
     deviceName: Samsung Galaxy *

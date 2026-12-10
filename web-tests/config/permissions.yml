@@ -1,7 +1,7 @@
 # Browser Permissions — BrowserStack config
 # No permission prefs — all permissions start at "prompt".
 # Each test grants its own permission via a JS mock on button click (no CDP).
-# Run: BROWSERSTACK_CONFIG_FILE='config/permissions.yml' browserstack-node-sdk jest --testPathPattern=tests/permissions
+# Run: ./run-feature.sh permissions
 
 userName: ${BROWSERSTACK_USERNAME}
 accessKey: ${BROWSERSTACK_ACCESS_KEY}
@@ -12,9 +12,9 @@ buildIdentifier: "#${BUILD_NUMBER}"
 
 platforms:
   - browserName: chrome
-    browser_version: latest
+    browserVersion: latest
     os: Windows
-    os_version: 10
+    osVersion: "10"
     goog:chromeOptions:
       args:
         - "--use-fake-device-for-media-stream"

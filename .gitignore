@@ -20,3 +20,4 @@ app-tests/.env
 app-tests/log
 app-tests/logs
 app-tests/.app-url
+target/

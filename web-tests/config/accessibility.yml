@@ -1,6 +1,6 @@
 # Accessibility — BrowserStack config
 # Runs the accessibility test on Automate with BrowserStack Accessibility Testing enabled.
-# Run: BROWSERSTACK_CONFIG_FILE='config/accessibility.yml' browserstack-node-sdk jest --testPathPattern=tests/accessibility
+# Run: ./run-feature.sh accessibility
 
 userName: ${BROWSERSTACK_USERNAME}
 accessKey: ${BROWSERSTACK_ACCESS_KEY}
@@ -11,9 +11,9 @@ buildIdentifier: "#${BUILD_NUMBER}"
 
 platforms:
   - browserName: chrome
-    browser_version: latest
+    browserVersion: latest
     os: Windows
-    os_version: 10
+    osVersion: "10"
 
 # Accessibility Testing
 accessibility: true

@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="android-full-flow">
+  <test name="android-full-flow">
+    <classes>
+      <class name="com.browserstack.demo.app.tests.android.FullFlowTest"/>
+    </classes>
+  </test>
+</suite>

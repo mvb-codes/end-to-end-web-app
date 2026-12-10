@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="ip-geolocation">
+  <test name="ip-geolocation">
+    <classes>
+      <class name="com.browserstack.demo.web.tests.IpGeolocationTest"/>
+    </classes>
+  </test>
+</suite>

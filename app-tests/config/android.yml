@@ -1,0 +1,33 @@
+# BrowserStack SDK config — Android App Automate (default: full-flow, all features share these capabilities)
+# Run: mvn test -Dplatform=android -Dsuite=testng-android-gps.xml -Dbstack.config=config/android.yml
+
+userName: ${BROWSERSTACK_USERNAME}
+accessKey: ${BROWSERSTACK_ACCESS_KEY}
+
+projectName: NexusDemo BFSI Automation
+buildName: nexusdemo-android
+buildIdentifier: "#${BUILD_NUMBER}"
+
+# bs:// id of the uploaded NexusDemo APK (set by CI after upload, or locally from the app picker).
+app: ${BROWSERSTACK_APP_URL}
+
+platforms:
+  - deviceName: Samsung Galaxy S22
+    platformVersion: "12.0"
+    platformName: android
+
+parallelsPerPlatform: 1
+browserstackLocal: ${BROWSERSTACK_LOCAL}
+
+debug: true
+networkLogs: true
+interactiveDebugging: true
+deviceLogs: true
+video: true
+appProfiling: true
+
+enableCameraImageInjection: true
+enableCameraVideoInjection: true
+enableBiometric: true
+
+appium:autoGrantPermissions: true

@@ -1,0 +1,50 @@
+name: Web tests (TestNG + Selenium + BrowserStack)
+
+on:
+  workflow_dispatch:
+    inputs:
+      feature:
+        description: Feature to run
+        required: true
+        default: default
+        type: choice
+        options:
+          - default
+          - accessibility
+          - apple-pay
+          - audio-injection
+          - camera-injection
+          - file
+          - gps
+          - iframe
+          - ip-geolocation
+          - network
+          - permissions
+          - self-healing
+          - timezone
+          - visual-regression
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-tests
+    env:
+      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+      BUILD_NUMBER: ${{ github.run_number }}
+      BROWSERSTACK_LOCAL: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - uses: actions/setup-node@v4
+        if: inputs.feature == 'audio-injection' || inputs.feature == 'camera-injection' || inputs.feature == 'visual-regression'
+        with:
+          node-version: "20"
+      - name: Run ${{ inputs.feature }}
+        run: ./run-feature.sh "${{ inputs.feature }}"

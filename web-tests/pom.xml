@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.browserstack.demo</groupId>
+  <artifactId>demo-pipeline-web-tests</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Web New Demo</name>
+  <description>TestNG + Selenium + BrowserStack Java SDK web feature demos</description>
+
+  <properties>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <selenium.version>4.25.0</selenium.version>
+    <testng.version>7.10.2</testng.version>
+    <browserstack.sdk.version>1.85.7</browserstack.sdk.version>
+    <surefire.version>3.2.5</surefire.version>
+    <!-- Feature suite and BrowserStack config; override with -Dsuite=... -Dbstack.config=... -->
+    <suite>testng-default.xml</suite>
+    <bstack.config>browserstack.yml</bstack.config>
+    <argLine></argLine>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>${selenium.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.testng</groupId>
+      <artifactId>testng</artifactId>
+      <version>${testng.version}</version>
+    </dependency>
+    <!-- Declared before the SDK: the SDK jar bundles an older io.percy.selenium that would shadow this. -->
+    <dependency>
+      <groupId>io.percy</groupId>
+      <artifactId>percy-java-selenium</artifactId>
+      <version>2.2.1</version>
+    </dependency>
+    <dependency>
+      <groupId>com.browserstack</groupId>
+      <artifactId>browserstack-java-sdk</artifactId>
+      <version>${browserstack.sdk.version}</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>2.17.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>2.0.13</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <id>copy-sdk-agent</id>
+            <phase>validate</phase>
+            <goals>
+              <goal>properties</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.version}</version>
+        <configuration>
+          <!-- The BrowserStack SDK attaches as a Java agent and reads BROWSERSTACK_CONFIG_FILE. -->
+          <argLine>-javaagent:"${com.browserstack:browserstack-java-sdk:jar}"</argLine>
+          <environmentVariables>
+            <BROWSERSTACK_CONFIG_FILE>${bstack.config}</BROWSERSTACK_CONFIG_FILE>
+          </environmentVariables>
+          <suiteXmlFiles>
+            <suiteXmlFile>src/test/resources/suites/${suite}</suiteXmlFile>
+          </suiteXmlFiles>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

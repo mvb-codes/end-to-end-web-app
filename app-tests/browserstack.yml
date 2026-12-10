@@ -1,0 +1,35 @@
+# BrowserStack Java SDK config for app-tests (picked up automatically from the module root). Android by default.
+# Platform/feature overrides live in config/*.yml and are selected with:
+#   ./run-feature.sh <android|ios> <feature>   (sets BROWSERSTACK_CONFIG_FILE)
+# Plain `mvn test` uses this file with the default (android full-flow) suite.
+
+userName: ${BROWSERSTACK_USERNAME}
+accessKey: ${BROWSERSTACK_ACCESS_KEY}
+
+projectName: App New Demo
+buildName: nexusdemo-android
+buildIdentifier: "#${BUILD_NUMBER}"
+
+# bs:// id of the uploaded NexusDemo APK (set by CI after upload, or locally after uploading docs/assets/*.apk).
+app: ${BROWSERSTACK_APP_URL}
+
+platforms:
+  - deviceName: Samsung Galaxy S22
+    platformVersion: "12.0"
+    platformName: android
+
+parallelsPerPlatform: 1
+browserstackLocal: ${BROWSERSTACK_LOCAL}
+
+debug: true
+networkLogs: true
+interactiveDebugging: true
+deviceLogs: true
+video: true
+appProfiling: true
+
+enableCameraImageInjection: true
+enableCameraVideoInjection: true
+enableBiometric: true
+
+appium:autoGrantPermissions: true

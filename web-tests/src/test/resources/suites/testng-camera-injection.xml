@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="camera-injection">
+  <test name="camera-injection">
+    <classes>
+      <class name="com.browserstack.demo.web.tests.CameraInjectionTest"/>
+    </classes>
+  </test>
+</suite>
