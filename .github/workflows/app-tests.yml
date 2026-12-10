@@ -23,6 +23,7 @@ on:
 jobs:
   app:
     runs-on: ubuntu-latest
+    environment: BROWSERSTACK_USERNAME
     defaults:
       run:
         working-directory: app-tests
