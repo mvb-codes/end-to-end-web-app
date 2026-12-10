@@ -4,7 +4,7 @@
 userName: ${BROWSERSTACK_USERNAME}
 accessKey: ${BROWSERSTACK_ACCESS_KEY}
 
-projectName: NexusDemo BFSI Automation
+projectName: E2E App
 buildName: audio-injection-demo
 buildIdentifier: "#${BUILD_NUMBER}"
 

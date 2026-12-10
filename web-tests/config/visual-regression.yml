@@ -5,7 +5,7 @@
 userName: ${BROWSERSTACK_USERNAME}
 accessKey: ${BROWSERSTACK_ACCESS_KEY}
 
-projectName: BrowserStack Percy Demo
+projectName: E2E Web
 buildName: Visual Regression Demo
 buildIdentifier: "#${BUILD_NUMBER}"
 

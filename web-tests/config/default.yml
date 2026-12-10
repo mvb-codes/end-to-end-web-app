@@ -4,7 +4,7 @@
 userName: ${BROWSERSTACK_USERNAME}
 accessKey: ${BROWSERSTACK_ACCESS_KEY}
 
-projectName: demo-pipeline
+projectName: E2E Web
 buildName: default-web-demo
 buildIdentifier: "#${BUILD_NUMBER}"
 

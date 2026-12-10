@@ -6,7 +6,7 @@
 userName: ${BROWSERSTACK_USERNAME}
 accessKey: ${BROWSERSTACK_ACCESS_KEY}
 
-projectName: Web New Demo
+projectName: E2E Web
 buildName: web-demo
 buildIdentifier: "#${BUILD_NUMBER}"
 
