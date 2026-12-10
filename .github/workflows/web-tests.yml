@@ -27,6 +27,7 @@ on:
 jobs:
   web:
     runs-on: ubuntu-latest
+    environment: BROWSERSTACK_USERNAME
     defaults:
       run:
         working-directory: web-tests
